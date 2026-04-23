@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZAPOSLENIK.AI — AI Asistent za Vaše Poslovanje</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #05080f;
+    --bg2: #090d18;
+    --card: #0d1220;
+    --border: rgba(99,179,237,0.12);
+    --accent: #4f9eff;
+    --accent2: #00d4aa;
+    --accent3: #7c6cfa;
+    --text: #e8edf7;
+    --muted: #7a8ba8;
+    --syne: 'Syne', sans-serif;
+    --dm: 'DM Sans', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--dm);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: fixed; pointer-events: none; z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, width 0.2s, height 0.2s, background 0.2s;
+    mix-blend-mode: screen;
+  }
+  .cursor-ring {
+    width: 40px; height: 40px;
+    border: 1px solid rgba(79,158,255,0.4);
+    border-radius: 50%;
+    position: fixed; pointer-events: none; z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: left 0.12s ease, top 0.12s ease, width 0.2s, height 0.2s;
+  }
+  body:has(a:hover) .cursor { width: 20px; height: 20px; background: var(--accent2); }
+  body:has(a:hover) .cursor-ring { width: 60px; height: 60px; }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none; opacity: 0.4;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 60px;
+    background: rgba(5,8,15,0.7);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: var(--syne); font-weight: 800; font-size: 1.2rem;
+    color: var(--text); text-decoration: none; letter-spacing: -0.02em;
+  }
+  .nav-logo span { color: var(--accent); }
+  .nav-links { display: flex; gap: 40px; list-style: none; }
+  .nav-links a {
+    color: var(--muted); text-decoration: none; font-size: 0.875rem;
+    font-weight: 500; letter-spacing: 0.02em; transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-cta {
+    background: var(--accent); color: #05080f;
+    padding: 10px 24px; border-radius: 6px;
+    font-weight: 600; font-size: 0.875rem; text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+    font-family: var(--dm);
+  }
+  .nav-cta:hover { transform: translateY(-1px); box-shadow: 0 8px 30px rgba(79,158,255,0.35); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 120px 20px 80px;
+    position: relative; overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 50% 0%, rgba(79,158,255,0.08) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 30% at 80% 80%, rgba(124,108,250,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 30% 30% at 20% 60%, rgba(0,212,170,0.05) 0%, transparent 60%);
+  }
+  .hero-grid {
+    position: absolute; inset: 0; z-index: 0;
+    background-image:
+      linear-gradient(rgba(79,158,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(79,158,255,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 80% 60% at center, black 0%, transparent 80%);
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(79,158,255,0.08); border: 1px solid rgba(79,158,255,0.2);
+    padding: 6px 16px; border-radius: 100px; margin-bottom: 32px;
+    font-size: 0.8rem; font-weight: 500; color: var(--accent);
+    letter-spacing: 0.05em; text-transform: uppercase;
+    animation: fadeUp 0.8s ease both;
+    position: relative; z-index: 1;
+  }
+  .badge-dot {
+    width: 6px; height: 6px; background: var(--accent2); border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.4)} }
+
+  .hero h1 {
+    font-family: var(--syne); font-weight: 800;
+    font-size: clamp(2.8rem, 7vw, 6rem);
+    line-height: 1.0; letter-spacing: -0.03em;
+    margin-bottom: 28px; position: relative; z-index: 1;
+    animation: fadeUp 0.8s 0.1s ease both;
+  }
+  .hero h1 .line2 { color: var(--accent); }
+  .hero h1 .line3 { 
+    background: linear-gradient(135deg, var(--accent2), var(--accent3));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero-sub {
+    font-size: 1.15rem; color: var(--muted); max-width: 560px; line-height: 1.7;
+    margin-bottom: 48px; position: relative; z-index: 1;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+  .hero-actions {
+    display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;
+    position: relative; z-index: 1;
+    animation: fadeUp 0.8s 0.3s ease both;
+  }
+  .btn-primary {
+    background: var(--accent); color: #05080f;
+    padding: 14px 32px; border-radius: 8px; text-decoration: none;
+    font-weight: 700; font-size: 0.95rem; font-family: var(--dm);
+    transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(79,158,255,0.4); }
+  .btn-secondary {
+    background: transparent; color: var(--text);
+    padding: 14px 32px; border-radius: 8px; text-decoration: none;
+    font-weight: 500; font-size: 0.95rem; font-family: var(--dm);
+    border: 1px solid var(--border); transition: all 0.2s;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-secondary:hover { border-color: rgba(79,158,255,0.4); background: rgba(79,158,255,0.04); }
+
+  .hero-stats {
+    display: flex; gap: 48px; margin-top: 80px; position: relative; z-index: 1;
+    animation: fadeUp 0.8s 0.4s ease both;
+    padding-top: 40px; border-top: 1px solid var(--border);
+  }
+  .stat { text-align: center; }
+  .stat-num {
+    font-family: var(--syne); font-size: 2rem; font-weight: 800;
+    color: var(--text); line-height: 1;
+  }
+  .stat-num span { color: var(--accent); }
+  .stat-label { font-size: 0.8rem; color: var(--muted); margin-top: 4px; letter-spacing: 0.03em; }
+
+  /* FLOATING CARDS */
+  .hero-float {
+    position: absolute; z-index: 0;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px 20px;
+    font-size: 0.8rem; backdrop-filter: blur(10px);
+  }
+  .float-1 { left: 5%; top: 25%; animation: float1 6s ease-in-out infinite; }
+  .float-2 { right: 4%; top: 35%; animation: float2 7s ease-in-out infinite; }
+  .float-3 { left: 8%; bottom: 20%; animation: float1 8s ease-in-out infinite; }
+  @keyframes float1 { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-14px)} }
+  @keyframes float2 { 0%,100%{transform:translateY(0)} 50%{transform:translateY(12px)} }
+  .float-tag { color: var(--muted); font-size: 0.7rem; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .float-val { color: var(--accent2); font-weight: 600; font-family: var(--syne); }
+  .float-bar { height: 3px; background: var(--border); border-radius: 2px; margin-top: 8px; overflow: hidden; width: 120px; }
+  .float-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent2), var(--accent)); border-radius: 2px; }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+
+  /* LOGOS */
+  .logos-section {
+    padding: 40px 60px 60px;
+    text-align: center; border-bottom: 1px solid var(--border);
+    position: relative; z-index: 1;
+  }
+  .logos-label { color: var(--muted); font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 28px; }
+  .logos-track {
+    display: flex; gap: 60px; justify-content: center; flex-wrap: wrap; align-items: center;
+  }
+  .logo-item {
+    color: rgba(122,139,168,0.5); font-family: var(--syne); font-weight: 700;
+    font-size: 0.95rem; letter-spacing: 0.05em; text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .logo-item:hover { color: var(--muted); }
+
+  /* FEATURES */
+  section { position: relative; z-index: 1; }
+  .features { padding: 100px 60px; }
+  .section-tag {
+    display: inline-block; color: var(--accent); font-size: 0.75rem;
+    text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600;
+    margin-bottom: 16px;
+  }
+  .section-title {
+    font-family: var(--syne); font-weight: 800;
+    font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -0.03em;
+    line-height: 1.1; margin-bottom: 60px; max-width: 600px;
+  }
+  .section-title span {
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .features-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px;
+    background: var(--border);
+    border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
+  }
+  .feature-card {
+    background: var(--card); padding: 40px 36px;
+    transition: background 0.2s;
+    position: relative; overflow: hidden;
+  }
+  .feature-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent3));
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.3s;
+  }
+  .feature-card:hover::before { transform: scaleX(1); }
+  .feature-card:hover { background: #111827; }
+  .feature-icon {
+    width: 48px; height: 48px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem; margin-bottom: 20px;
+    background: rgba(79,158,255,0.08); border: 1px solid rgba(79,158,255,0.15);
+  }
+  .feature-card h3 {
+    font-family: var(--syne); font-weight: 700; font-size: 1.05rem;
+    margin-bottom: 12px; color: var(--text);
+  }
+  .feature-card p { color: var(--muted); font-size: 0.875rem; line-height: 1.7; }
+  .feature-tag {
+    display: inline-block; margin-top: 16px;
+    background: rgba(0,212,170,0.08); border: 1px solid rgba(0,212,170,0.2);
+    color: var(--accent2); font-size: 0.72rem; padding: 3px 10px; border-radius: 100px;
+    font-weight: 500;
+  }
+
+  /* DEMO / HOW IT WORKS */
+  .how-it-works { padding: 100px 60px; background: var(--bg2); }
+  .demo-container {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; margin-top: 20px;
+  }
+  .steps { display: flex; flex-direction: column; gap: 0; }
+  .step {
+    display: flex; gap: 20px; padding: 28px 24px; border-radius: 12px;
+    cursor: pointer; transition: background 0.2s; position: relative;
+  }
+  .step.active { background: rgba(79,158,255,0.06); }
+  .step::after {
+    content: ''; position: absolute; left: 42px; bottom: -1px;
+    width: 1px; height: 20px; background: var(--border);
+  }
+  .step:last-child::after { display: none; }
+  .step-num {
+    width: 36px; height: 36px; border-radius: 8px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--syne); font-weight: 800; font-size: 0.85rem;
+    border: 1px solid var(--border); color: var(--muted);
+    transition: all 0.2s;
+  }
+  .step.active .step-num { background: var(--accent); border-color: var(--accent); color: #05080f; }
+  .step-content h4 { font-family: var(--syne); font-weight: 700; font-size: 1rem; margin-bottom: 6px; color: var(--text); }
+  .step-content p { color: var(--muted); font-size: 0.875rem; line-height: 1.6; }
+
+  /* MOCK CHAT */
+  .demo-screen {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; overflow: hidden;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.5);
+  }
+  .demo-topbar {
+    background: #0a0f1e; padding: 14px 20px;
+    display: flex; align-items: center; gap: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .demo-dots { display: flex; gap: 6px; }
+  .demo-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .d1{background:#ff5f57} .d2{background:#ffbd2e} .d3{background:#28c840}
+  .demo-title { color: var(--muted); font-size: 0.8rem; margin-left: 8px; font-family: var(--syne); }
+  .demo-messages { padding: 20px; display: flex; flex-direction: column; gap: 12px; min-height: 300px; }
+  .msg { display: flex; gap: 10px; }
+  .msg-avatar {
+    width: 28px; height: 28px; border-radius: 6px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 0.75rem;
+  }
+  .msg-ai .msg-avatar { background: rgba(79,158,255,0.15); color: var(--accent); }
+  .msg-user .msg-avatar { background: rgba(0,212,170,0.15); color: var(--accent2); }
+  .msg-user { flex-direction: row-reverse; }
+  .msg-bubble {
+    max-width: 80%; padding: 10px 14px; border-radius: 10px; font-size: 0.82rem; line-height: 1.5;
+  }
+  .msg-ai .msg-bubble { background: rgba(79,158,255,0.07); border: 1px solid rgba(79,158,255,0.12); color: var(--text); }
+  .msg-user .msg-bubble { background: rgba(0,212,170,0.08); border: 1px solid rgba(0,212,170,0.15); color: var(--text); }
+  .msg-time { font-size: 0.7rem; color: var(--muted); margin-top: 4px; }
+  .typing { display: flex; gap: 4px; align-items: center; padding: 10px 14px; }
+  .typing-dot {
+    width: 6px; height: 6px; background: var(--muted); border-radius: 50%;
+    animation: typingBounce 1.2s ease-in-out infinite;
+  }
+  .typing-dot:nth-child(2){animation-delay:0.2s} .typing-dot:nth-child(3){animation-delay:0.4s}
+  @keyframes typingBounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-6px)} }
+
+  /* PRICING */
+  .pricing { padding: 100px 60px; }
+  .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 60px; }
+  .price-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 40px 36px; position: relative; overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .price-card:hover { transform: translateY(-4px); box-shadow: 0 20px 60px rgba(0,0,0,0.4); }
+  .price-card.featured {
+    border-color: rgba(79,158,255,0.4);
+    background: linear-gradient(135deg, rgba(79,158,255,0.05), rgba(124,108,250,0.05));
+  }
+  .price-card.featured::before {
+    content: 'NAJPOPULARNIJI';
+    position: absolute; top: 20px; right: 20px;
+    background: var(--accent); color: #05080f;
+    font-size: 0.65rem; font-weight: 700; padding: 4px 10px; border-radius: 100px;
+    letter-spacing: 0.06em;
+  }
+  .price-name {
+    font-family: var(--syne); font-weight: 800; font-size: 1rem;
+    color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 20px;
+  }
+  .price-amount {
+    font-family: var(--syne); font-weight: 800; font-size: 3rem;
+    color: var(--text); line-height: 1; margin-bottom: 6px;
+  }
+  .price-amount sup { font-size: 1.2rem; vertical-align: super; margin-right: 2px; }
+  .price-period { color: var(--muted); font-size: 0.85rem; margin-bottom: 32px; }
+  .price-features { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-bottom: 32px; }
+  .price-features li { display: flex; gap: 10px; align-items: flex-start; font-size: 0.875rem; color: var(--muted); }
+  .price-features li::before { content: '✓'; color: var(--accent2); font-weight: 700; flex-shrink: 0; }
+  .price-btn {
+    display: block; text-align: center; padding: 13px;
+    border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.9rem;
+    font-family: var(--dm); transition: all 0.2s;
+  }
+  .price-btn-outline { border: 1px solid var(--border); color: var(--text); }
+  .price-btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+  .price-btn-solid { background: var(--accent); color: #05080f; }
+  .price-btn-solid:hover { box-shadow: 0 8px 30px rgba(79,158,255,0.4); transform: translateY(-1px); }
+
+  /* TESTIMONIALS */
+  .testimonials { padding: 100px 60px; background: var(--bg2); }
+  .testi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 60px; }
+  .testi-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 32px;
+    transition: border-color 0.2s;
+  }
+  .testi-card:hover { border-color: rgba(79,158,255,0.25); }
+  .testi-stars { color: #fbbf24; font-size: 0.85rem; margin-bottom: 16px; letter-spacing: 2px; }
+  .testi-text { color: var(--text); font-size: 0.875rem; line-height: 1.7; margin-bottom: 24px; font-style: italic; }
+  .testi-author { display: flex; align-items: center; gap: 12px; }
+  .testi-avatar {
+    width: 36px; height: 36px; border-radius: 8px;
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.85rem; color: #05080f;
+  }
+  .testi-name { font-weight: 600; font-size: 0.875rem; color: var(--text); }
+  .testi-role { font-size: 0.78rem; color: var(--muted); }
+
+  /* CTA */
+  .cta-section {
+    padding: 120px 60px; text-align: center;
+    background: radial-gradient(ellipse 70% 60% at center, rgba(79,158,255,0.06) 0%, transparent 70%);
+  }
+  .cta-section h2 {
+    font-family: var(--syne); font-weight: 800;
+    font-size: clamp(2.5rem, 5vw, 4rem); letter-spacing: -0.03em;
+    line-height: 1.1; margin-bottom: 20px;
+  }
+  .cta-section h2 span {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .cta-section p { color: var(--muted); font-size: 1.1rem; margin-bottom: 40px; }
+  .cta-form {
+    display: flex; gap: 12px; max-width: 440px; margin: 0 auto 20px;
+  }
+  .cta-input {
+    flex: 1; background: var(--card); border: 1px solid var(--border);
+    color: var(--text); padding: 14px 18px; border-radius: 8px; font-size: 0.9rem;
+    font-family: var(--dm); outline: none; transition: border-color 0.2s;
+  }
+  .cta-input:focus { border-color: var(--accent); }
+  .cta-input::placeholder { color: var(--muted); }
+  .cta-submit {
+    background: var(--accent); color: #05080f; padding: 14px 24px;
+    border: none; border-radius: 8px; font-weight: 700; font-size: 0.9rem;
+    font-family: var(--dm); cursor: pointer; transition: all 0.2s; white-space: nowrap;
+  }
+  .cta-submit:hover { box-shadow: 0 8px 30px rgba(79,158,255,0.4); transform: translateY(-1px); }
+  .cta-note { color: var(--muted); font-size: 0.78rem; }
+
+  /* FOOTER */
+  footer {
+    padding: 40px 60px; border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    position: relative; z-index: 1;
+  }
+  .footer-logo { font-family: var(--syne); font-weight: 800; font-size: 1rem; }
+  .footer-logo span { color: var(--accent); }
+  .footer-links { display: flex; gap: 32px; }
+  .footer-links a { color: var(--muted); text-decoration: none; font-size: 0.85rem; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--text); }
+  .footer-copy { color: var(--muted); font-size: 0.8rem; }
+
+  /* MOBILE */
+  @media(max-width:900px){
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    .features, .how-it-works, .pricing, .testimonials, .cta-section { padding: 60px 24px; }
+    .logos-section { padding: 30px 24px 40px; }
+    .features-grid, .pricing-grid, .testi-grid { grid-template-columns: 1fr; }
+    .demo-container { grid-template-columns: 1fr; }
+    .hero-float { display: none; }
+    .hero-stats { gap: 24px; }
+    footer { flex-direction: column; gap: 20px; text-align: center; }
+    .cursor, .cursor-ring { display: none; }
+    body { cursor: auto; }
+    .cta-form { flex-direction: column; }
+  }
+
+  /* SCROLL REVEAL */
+  .reveal { opacity: 0; transform: translateY(32px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">ZAPOSLENIK<span>.AI</span></a>
+  <ul class="nav-links">
+    <li><a href="#features">Funkcije</a></li>
+    <li><a href="#how">Kako radi</a></li>
+    <li><a href="#pricing">Cijene</a></li>
+  </ul>
+  <a href="#cta" class="nav-cta">Besplatna demo</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+
+  <div class="hero-float float-1">
+    <div class="float-tag">Odgovoreno automatski</div>
+    <div class="float-val">+247 poruka danas</div>
+    <div class="float-bar"><div class="float-bar-fill" style="width:78%"></div></div>
+  </div>
+  <div class="hero-float float-2">
+    <div class="float-tag">Ušteda vremena</div>
+    <div class="float-val">4.2h dnevno</div>
+    <div class="float-bar"><div class="float-bar-fill" style="width:85%"></div></div>
+  </div>
+  <div class="hero-float float-3">
+    <div class="float-tag">Zadovoljstvo klijenata</div>
+    <div class="float-val">98.4% pozitivno</div>
+    <div class="float-bar"><div class="float-bar-fill" style="width:98%"></div></div>
+  </div>
+
+  <div class="hero-badge">
+    <span class="badge-dot"></span>
+    AI radi za vas — 24/7/365
+  </div>
+  <h1>
+    Vaš posao radi<br>
+    <span class="line2">dok vi spavate.</span><br>
+    <span class="line3">AI asistent.</span>
+  </h1>
+  <p class="hero-sub">
+    ZAPOSLENIK.AI automatski odgovara na Instagram poruke, recenzije i rezervacije — 
+    uz ton koji zvuči kao da ste vi pisali. Vaši klijenti ne čekaju, vi ne gubite prodaju.
+  </p>
+  <div class="hero-actions">
+    <a href="#cta" class="btn-primary">Počni besplatno →</a>
+    <a href="#how" class="btn-secondary">▶ Pogledaj demo</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat">
+      <div class="stat-num">3<span>min</span></div>
+      <div class="stat-label">Postavljanje</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">0<span>€</span></div>
+      <div class="stat-label">Za početak</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">24<span>/7</span></div>
+      <div class="stat-label">AI je uvijek tu</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">+<span>500</span></div>
+      <div class="stat-label">Lokalnih firmi</div>
+    </div>
+  </div>
+</section>
+
+<!-- LOGOS -->
+<div class="logos-section">
+  <p class="logos-label">Integriše se sa platformama koje već koristite</p>
+  <div class="logos-track">
+    <span class="logo-item">Instagram</span>
+    <span class="logo-item">Google Maps</span>
+    <span class="logo-item">Tripadvisor</span>
+    <span class="logo-item">WhatsApp</span>
+    <span class="logo-item">Facebook</span>
+    <span class="logo-item">Booking.com</span>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="section-tag">Funkcije</div>
+  <h2 class="section-title">Sve što treba vašem biznisu — <span>automatski.</span></h2>
+  <div class="features-grid reveal">
+    <div class="feature-card">
+      <div class="feature-icon">💬</div>
+      <h3>Instagram DM odgovori</h3>
+      <p>AI čita poruke i odgovara u vašem stilu — cijene, dostupnost, informacije o proizvodima. Svaki odgovor zvuči kao vi.</p>
+      <span class="feature-tag">Instant odgovor</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">⭐</div>
+      <h3>Automatske recenzije</h3>
+      <p>Svaka Google ili Tripadvisor recenzija dobija personalizovani odgovor. Zahvalite se zadovoljnima, riješite probleme nezadovoljnih.</p>
+      <span class="feature-tag">SEO boost</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📅</div>
+      <h3>Rezervacije bez telefona</h3>
+      <p>Klijenti pitaju za slobodne termine, AI provjeri dostupnost i potvrdi rezervaciju — bez ijednog vašeg klika.</p>
+      <span class="feature-tag">Integracija kalendara</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🎯</div>
+      <h3>Vaš ton, vaš stil</h3>
+      <p>AI uči kako komunicirate — formalno ili opušteno, sa emojijima ili bez. Klijenti ne mogu znati razliku.</p>
+      <span class="feature-tag">Prilagodljiv</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📊</div>
+      <h3>Analitika i izvještaji</h3>
+      <p>Pratite najčešća pitanja, propuštene upite, i stope konverzije. Saznajte šta vaši klijenti zaista žele.</p>
+      <span class="feature-tag">Dashboard</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔒</div>
+      <h3>Potpuna kontrola</h3>
+      <p>Postavite granice — šta AI smije i ne smije odgovarati. Kompleksna pitanja automatski se proslijede vama.</p>
+      <span class="feature-tag">Vi odlučujete</span>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-it-works" id="how">
+  <div class="section-tag">Kako radi</div>
+  <h2 class="section-title">Postavite za <span>3 minute.</span> Radite zauvijek.</h2>
+  <div class="demo-container reveal">
+    <div class="steps">
+      <div class="step active" onclick="setStep(0, this)">
+        <div class="step-num">01</div>
+        <div class="step-content">
+          <h4>Povežite profil</h4>
+          <p>Logujte se sa Instagram, Google ili Facebook računom. Jedna autorizacija — sve platforme odjednom.</p>
+        </div>
+      </div>
+      <div class="step" onclick="setStep(1, this)">
+        <div class="step-num">02</div>
+        <div class="step-content">
+          <h4>Naučite AI o svom biznisu</h4>
+          <p>Popunite kratki upitnik: šta radite, kako komunicirate, šta AI ne smije govoriti. To je sve.</p>
+        </div>
+      </div>
+      <div class="step" onclick="setStep(2, this)">
+        <div class="step-num">03</div>
+        <div class="step-content">
+          <h4>AI preuzima posao</h4>
+          <p>Od tog trenutka, svaka poruka, recenzija i upit dobija odgovor — odmah, bez čekanja, 24/7.</p>
+        </div>
+      </div>
+      <div class="step" onclick="setStep(3, this)">
+        <div class="step-num">04</div>
+        <div class="step-content">
+          <h4>Vi samo pratite rezultate</h4>
+          <p>Proverite dashboard kad vam odgovara. Vidite sve odgovore, podesite ton, pratite rast.</p>
+        </div>
+      </div>
+    </div>
+    <div class="demo-screen">
+      <div class="demo-topbar">
+        <div class="demo-dots">
+          <div class="demo-dot d1"></div>
+          <div class="demo-dot d2"></div>
+          <div class="demo-dot d3"></div>
+        </div>
+        <span class="demo-title">Instagram DM — Live Preview</span>
+      </div>
+      <div class="demo-messages" id="demoMessages">
+        <div class="msg msg-user">
+          <div class="msg-avatar">👤</div>
+          <div>
+            <div class="msg-bubble">Zdravo! Imate li slobodan termin u petak u 15h?</div>
+            <div class="msg-time">14:23</div>
+          </div>
+        </div>
+        <div class="msg msg-ai">
+          <div class="msg-avatar">🤖</div>
+          <div>
+            <div class="msg-bubble">Zdravo! 😊 Da, petak u 15:00 je slobodan! Da li da rezervišem na vaše ime? Samo mi pošaljite broj telefona za potvrdu 📱</div>
+            <div class="msg-time">14:23 · Odgovoreno za 2 sekunde</div>
+          </div>
+        </div>
+        <div class="msg msg-user">
+          <div class="msg-avatar">👤</div>
+          <div>
+            <div class="msg-bubble">Koliko košta tretman?</div>
+            <div class="msg-time">14:24</div>
+          </div>
+        </div>
+        <div class="msg msg-ai">
+          <div class="msg-avatar">🤖</div>
+          <div>
+            <div class="msg-bubble typing">
+              <span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <div class="section-tag">Cijene</div>
+  <h2 class="section-title">Transparentno. <span>Bez iznenađenja.</span></h2>
+  <div class="pricing-grid reveal">
+    <div class="price-card">
+      <div class="price-name">Starter</div>
+      <div class="price-amount"><sup>€</sup>0</div>
+      <div class="price-period">zauvijek besplatno</div>
+      <ul class="price-features">
+        <li>50 odgovora / mjesec</li>
+        <li>1 Instagram profil</li>
+        <li>Osnovni AI odgovori</li>
+        <li>Email podrška</li>
+      </ul>
+      <a href="#cta" class="price-btn price-btn-outline">Počni besplatno</a>
+    </div>
+    <div class="price-card featured">
+      <div class="price-name">Pro</div>
+      <div class="price-amount"><sup>€</sup>49</div>
+      <div class="price-period">po mjesecu</div>
+      <ul class="price-features">
+        <li>Neograničeni odgovori</li>
+        <li>3 platforme (IG, Google, FB)</li>
+        <li>Rezervacije + kalendar</li>
+        <li>Analitika dashboard</li>
+        <li>Prioritetna podrška</li>
+        <li>Prilagođen ton glasa</li>
+      </ul>
+      <a href="#cta" class="price-btn price-btn-solid">Kreni odmah</a>
+    </div>
+    <div class="price-card">
+      <div class="price-name">Business</div>
+      <div class="price-amount"><sup>€</sup>149</div>
+      <div class="price-period">po mjesecu</div>
+      <ul class="price-features">
+        <li>Sve iz Pro plana</li>
+        <li>Neograničene platforme</li>
+        <li>Višejezična podrška</li>
+        <li>API pristup</li>
+        <li>Dediciran account manager</li>
+        <li>Prilagođeni AI model</li>
+      </ul>
+      <a href="#cta" class="price-btn price-btn-outline">Kontaktiraj nas</a>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <div class="section-tag">Recenzije</div>
+  <h2 class="section-title">Šta kažu naši <span>klijenti.</span></h2>
+  <div class="testi-grid reveal">
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-text">"Salon mi radi 10 sati, a ja odgovaram na poruke i u 2 ujutro zahvaljujući ZAPOSLENIK.AI. Rezervacije su se povećale za 40% jer klijenti odmah dobiju odgovor."</p>
+      <div class="testi-author">
+        <div class="testi-avatar">AM</div>
+        <div>
+          <div class="testi-name">Amina Mehić</div>
+          <div class="testi-role">Beauty salon, Sarajevo</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-text">"Imamo restoran i Instagram nam je eksplodirao. Nismo mogli pratiti poruke. Sad AI odgovara za sekunde, a mi se fokusiramo na kuhinju. Game changer."</p>
+      <div class="testi-author">
+        <div class="testi-avatar">MK</div>
+        <div>
+          <div class="testi-name">Marko Kovačević</div>
+          <div class="testi-role">Restoran "Stari Grad", Beograd</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-text">"Google recenzije su mi sada sve odgovorene — loše i dobre. Google nas je počeo bolje rangirati u lokalnoj pretrazi. Nismo ni očekivali taj bonus."</p>
+      <div class="testi-author">
+        <div class="testi-avatar">JP</div>
+        <div>
+          <div class="testi-name">Jelena Petrović</div>
+          <div class="testi-role">Turistička agencija, Split</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="cta">
+  <div class="section-tag">Počnite danas</div>
+  <h2>Spremni da <span>automatizujete?</span></h2>
+  <p>Besplatno. Bez kreditne kartice. Postavljanje za 3 minute.</p>
+  <form class="cta-form" onsubmit="handleSubmit(event)">
+    <input type="email" class="cta-input" placeholder="vasa@email.com" required id="ctaEmail">
+    <button type="submit" class="cta-submit">Probaj besplatno</button>
+  </form>
+  <p class="cta-note">✓ Besplatan starter plan  &nbsp;·&nbsp;  ✓ Bez ugovora  &nbsp;·&nbsp;  ✓ Otkazivanje u bilo kom trenutku</p>
+  <div id="ctaSuccess" style="display:none; margin-top:20px; color:var(--accent2); font-weight:600;">
+    ✓ Sjajno! Provjerite inbox — link za aktivaciju je na putu.
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">ZAPOSLENIK<span>.AI</span></div>
+  <div class="footer-links">
+    <a href="#features">Funkcije</a>
+    <a href="#pricing">Cijene</a>
+    <a href="#">Privatnost</a>
+    <a href="#">Kontakt</a>
+  </div>
+  <div class="footer-copy">© 2025 ZAPOSLENIK.AI</div>
+</footer>
+
+<script>
+// CURSOR
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
+  ring.style.left = e.clientX + 'px';
+  ring.style.top = e.clientY + 'px';
+});
+
+// SCROLL REVEAL
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.15 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// STEP SWITCHER
+const demoScreens = [
+  `<div class="msg msg-user"><div class="msg-avatar">👤</div><div><div class="msg-bubble">Zdravo! Imate li slobodan termin u petak u 15h?</div><div class="msg-time">14:23</div></div></div>
+   <div class="msg msg-ai"><div class="msg-avatar">🤖</div><div><div class="msg-bubble">Zdravo! 😊 Da, petak u 15:00 je slobodan! Da li da rezervišem na vaše ime?</div><div class="msg-time">14:23 · Odgovoreno za 2 sekunde</div></div></div>`,
+  `<div class="msg msg-user"><div class="msg-avatar">👤</div><div><div class="msg-bubble">Šta treba da donesem na termin?</div></div></div>
+   <div class="msg msg-ai"><div class="msg-avatar">🤖</div><div><div class="msg-bubble">Samo sebe! 😄 Mi osiguravamo sve što je potrebno. Preporučujemo da dođete 5 minuta ranije.</div><div class="msg-time">Instant odgovor</div></div></div>`,
+  `<div class="msg msg-user"><div class="msg-avatar">👤</div><div><div class="msg-bubble">Radite li nedjeljom?</div></div></div>
+   <div class="msg msg-ai"><div class="msg-avatar">🤖</div><div><div class="msg-bubble">Da! Nedjeljom radimo od 10:00 do 16:00h. 🕐 Slobodnih termina ima, hoćete da zakažete?</div><div class="msg-time">Odgovoreno odmah</div></div></div>`,
+  `<div style="padding:20px;text-align:center;color:var(--accent2)"><div style="font-size:2rem;margin-bottom:12px">📊</div><div style="font-family:var(--syne);font-weight:700;margin-bottom:8px">Dashboard — Danas</div><div style="color:var(--muted);font-size:0.85rem">247 poruka odgovoreno · 12 rezervacija · 98% pozitivno</div></div>`
+];
+function setStep(idx, el) {
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('demoMessages').innerHTML = demoScreens[idx];
+}
+
+// CTA FORM
+function handleSubmit(e) {
+  e.preventDefault();
+  document.querySelector('.cta-form').style.display = 'none';
+  document.getElementById('ctaSuccess').style.display = 'block';
+}
+
+// TYPING ANIMATION - simulate AI typing
+setTimeout(() => {
+  const msgs = document.getElementById('demoMessages');
+  if(msgs) {
+    const typing = msgs.querySelector('.typing');
+    if(typing) {
+      const bubble = typing.closest('.msg-bubble');
+      setTimeout(() => {
+        bubble.innerHTML = 'Tretman košta od €30 do €60, zavisno od vrste. Koji vas zanima? 😊';
+        bubble.nextElementSibling && (bubble.nextElementSibling.textContent = '14:24 · Odgovoreno za 3 sekunde');
+      }, 2000);
+    }
+  }
+}, 1000);
+</script>
+</body>
+</html>
