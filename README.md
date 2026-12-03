@@ -16,7 +16,7 @@ v1 showed a "check your inbox" message without sending the e-mail anywhere, so e
 
 ```
 src/lead.ts          validation, honeypot, UTM, webhook submit — unit-tested
-src/main.ts          page behaviour
+src/App.tsx          React landing page — sections, interactive demo, lead form
 src/demoScreens.ts   static demo conversations
 ```
 
@@ -31,7 +31,7 @@ npm run dev
 
 ## Stack
 
-TypeScript · Vite · Vitest · n8n webhook · GitHub Actions / Pages
+React 19 · TypeScript · Vite · Vitest · n8n webhook · GitHub Actions / Pages
 
 ---
 
