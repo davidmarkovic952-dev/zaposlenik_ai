@@ -88,46 +88,90 @@ const FAQ = [
   ['Mogu li da prekinem kad hoću?', 'Da. Nema ugovora — otkažete pretplatu i asistent prestaje da odgovara istog dana.']
 ];
 
+/** Sjajne sfere u pozadini heroja — čist CSS, bez slika. */
+function Spheres() {
+  return (
+    <div className="spheres" aria-hidden="true">
+      <i className="s1" /><i className="s2" /><i className="s3" /><i className="s4" /><i className="s5" />
+    </div>
+  );
+}
+
+function MiniChat() {
+  return (
+    <div className="mini mini-chat" aria-hidden="true">
+      <span className="in">Radite li subotom?</span>
+      <span className="out">Radimo, 9–15h. Da vas upišem?</span>
+      <span className="in">Može, u 11.</span>
+    </div>
+  );
+}
+function MiniReview() {
+  return (
+    <div className="mini mini-review" aria-hidden="true">
+      <span className="stars">★★★★★</span>
+      <span className="quote">Super usluga, brzo i ljubazno.</span>
+      <span className="reply">Hvala vam puno, vidimo se opet!</span>
+    </div>
+  );
+}
+function MiniCalendar() {
+  return (
+    <div className="mini mini-cal" aria-hidden="true">
+      {['P', 'U', 'S', 'Č', 'P', 'S', 'N'].map((d, i) => <b key={i}>{d}</b>)}
+      {Array.from({ length: 21 }, (_, i) => <span key={i} className={i === 11 ? 'hit' : i % 5 === 2 ? 'busy' : ''}>{i + 4}</span>)}
+    </div>
+  );
+}
+
 export default function App() {
   return (
     <>
-      <header className="top">
-        <a href="#" className="logo">Zaposlenik<span>.ai</span></a>
-        <nav aria-label="Glavni meni">
-          <a href="#kako">Kako radi</a>
-          <a href="#cene">Cene</a>
+      <section className="sky">
+        <Spheres />
+        <header className="top">
+          <a href="#" className="logo">Zaposlenik<span>.ai</span></a>
+          <nav aria-label="Glavni meni">
+            <a href="#sta">Šta radi</a>
+            <a href="#kako">Kako radi</a>
+            <a href="#cene">Cene</a>
+          </nav>
           <a href="#proba" className="nav-cta">Zakaži probu</a>
-        </nav>
-      </header>
+        </header>
+
+        <div className="hero">
+          <h1>Odgovara na poruke<br />kada vi ne stignete.</h1>
+          <p className="lede">Asistent za male radnje koji na Instagramu, Facebooku i Google-u odgovara kupcima o cenama, terminima i radnom vremenu — i upisuje rezervacije dok vi radite.</p>
+          <div className="hero-actions">
+            <a href="#proba" className="btn">Probaj 14 dana besplatno</a>
+            <a href="#kako" className="btn glass">Kako se postavlja</a>
+          </div>
+        </div>
+
+        <div className="stage">
+          <div className="float-card f1" aria-hidden="true"><b>Nova rezervacija</b><span>Petak, 15:00 · Manikir</span></div>
+          <div className="float-card f2" aria-hidden="true"><b>Odgovoreno za 4 s</b><span>studio.lepote · Instagram</span></div>
+          <div className="float-card f3" aria-hidden="true"><b>Prosleđeno vama</b><span>Reklamacija — čeka vaš odgovor</span></div>
+          <Phone />
+        </div>
+      </section>
 
       <main>
-        <section className="hero">
-          <div className="hero-copy">
-            <h1>Odgovara na poruke kada vi ne stignete.</h1>
-            <p className="lede">Asistent za male radnje koji na Instagramu, Facebooku i Google-u odgovara kupcima — o cenama, terminima i radnom vremenu — i upisuje rezervacije, dok vi radite svoj posao.</p>
-            <div className="hero-actions">
-              <a href="#proba" className="btn">Zakaži probu</a>
-              <a href="#kako" className="link">Kako se postavlja</a>
-            </div>
-          </div>
-          <Phone />
-        </section>
-
-        <section className="what">
-          <h2>Šta preuzima od vas</h2>
-          <div className="what-grid">
-            <div><h3>Poruke</h3><p>Pitanja o cenama, terminima i dostavi na Instagramu i Facebooku dobijaju odgovor odmah, i u 2 ujutru.</p></div>
-            <div><h3>Recenzije</h3><p>Na svaku Google recenziju piše kratak, ljubazan odgovor. Loše recenzije vam prvo šalje na odobrenje.</p></div>
-            <div><h3>Rezervacije</h3><p>Proverava slobodne termine u vašem kalendaru i upisuje kupca, bez ijednog poziva.</p></div>
+        <section className="what" id="sta">
+          <h2>Tri posla koja više ne radite sami</h2>
+          <div className="bento">
+            <article className="tile wide"><div><h3>Poruke</h3><p>Pitanja o cenama, terminima i dostavi na Instagramu i Facebooku dobijaju odgovor odmah, i u 2 ujutru.</p></div><MiniChat /></article>
+            <article className="tile"><h3>Recenzije</h3><p>Na svaku Google recenziju kratak, ljubazan odgovor. Loše vam prvo šalje na odobrenje.</p><MiniReview /></article>
+            <article className="tile"><h3>Rezervacije</h3><p>Proverava slobodne termine u kalendaru i upisuje kupca, bez ijednog poziva.</p><MiniCalendar /></article>
           </div>
         </section>
 
         <section className="how" id="kako">
           <h2>Postavljanje traje jedno popodne</h2>
           <ol>
-            <li><b>Povežete naloge.</b> Instagram, Facebook stranicu i Google profil radnje — jednom prijavom.</li>
-            <li><b>Unesete šta asistent treba da zna.</b> Cenovnik, radno vreme, adresu, i kako se obraćate kupcima.</li>
-            <li><b>Odredite granice.</b> Šta sme sam da odgovori, a šta prosleđuje vama — reklamacije, popusti, sve što nije u cenovniku.</li>
+            <li><b>Povežete naloge</b><span>Instagram, Facebook stranicu i Google profil radnje — jednom prijavom.</span></li>
+            <li><b>Unesete šta asistent treba da zna</b><span>Cenovnik, radno vreme, adresu i kako se obraćate kupcima.</span></li>
+            <li><b>Odredite granice</b><span>Šta sme sam da odgovori, a šta prosleđuje vama — reklamacije, popuste, sve van cenovnika.</span></li>
           </ol>
         </section>
 
@@ -139,6 +183,7 @@ export default function App() {
                 <h3>{p.name}</h3>
                 <p className="price">{p.price}<span>{p.per}</span></p>
                 <ul>{p.items.map(i => <li key={i}>{i}</li>)}</ul>
+                <a href="#proba" className={`btn ${p.main ? '' : 'line'}`}>Izaberi</a>
               </div>
             ))}
           </div>
@@ -151,9 +196,12 @@ export default function App() {
         </section>
 
         <section className="cta" id="proba">
-          <h2>Probajte dve nedelje besplatno</h2>
-          <p>Ostavite email — javimo se, zajedno unesemo cenovnik i asistent počinje da odgovara istog dana.</p>
-          <LeadForm />
+          <Spheres />
+          <div className="cta-inner">
+            <h2>Probajte dve nedelje besplatno</h2>
+            <p>Ostavite email — javimo se, zajedno unesemo cenovnik i asistent počinje da odgovara istog dana.</p>
+            <LeadForm />
+          </div>
         </section>
       </main>
 
