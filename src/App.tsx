@@ -1,112 +1,43 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { DEMO_SCREENS, type DemoMessage } from './demoScreens';
+import { useEffect, useState, type FormEvent } from 'react';
+import { SCENARIOS } from './demoScreens';
 import { buildLead, isBot, isValidEmail, submitLead } from './lead';
 
 const WEBHOOK = import.meta.env.VITE_LEAD_WEBHOOK as string | undefined;
 const CONTACT = (import.meta.env.VITE_CONTACT_EMAIL as string | undefined) || 'davidmarkovic952@gmail.com';
+const reduceMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const FLOATS = [
-  { cls: 'float-1', tag: 'Odgovoreno automatski', val: '+247 poruka danas', w: 78 },
-  { cls: 'float-2', tag: 'Ušteda vremena', val: '4.2h dnevno', w: 85 },
-  { cls: 'float-3', tag: 'Zadovoljstvo klijenata', val: '98.4% pozitivno', w: 98 }
-];
-const STATS = [
-  { n: '3', u: 'min', l: 'Postavljanje' }, { n: '0', u: '€', l: 'Za početak' },
-  { n: '24', u: '/7', l: 'AI je uvijek tu' }, { n: '3', u: '+', l: 'Platforme odjednom' }
-];
-const PLATFORMS = ['Instagram', 'Google Maps', 'Tripadvisor', 'WhatsApp', 'Facebook', 'Booking.com'];
-const FEATURES = [
-  { icon: '💬', title: 'Instagram DM odgovori', text: 'AI čita poruke i odgovara u vašem stilu — cijene, dostupnost, informacije o proizvodima. Svaki odgovor zvuči kao vi.', tag: 'Instant odgovor' },
-  { icon: '⭐', title: 'Automatske recenzije', text: 'Svaka Google ili Tripadvisor recenzija dobija personalizovani odgovor. Zahvalite se zadovoljnima, riješite probleme nezadovoljnih.', tag: 'SEO boost' },
-  { icon: '📅', title: 'Rezervacije bez telefona', text: 'Klijenti pitaju za slobodne termine, AI provjeri dostupnost i potvrdi rezervaciju — bez ijednog vašeg klika.', tag: 'Integracija kalendara' },
-  { icon: '🎯', title: 'Vaš ton, vaš stil', text: 'AI uči kako komunicirate — formalno ili opušteno, sa emojijima ili bez. Klijenti ne mogu znati razliku.', tag: 'Prilagodljiv' },
-  { icon: '📊', title: 'Analitika i izvještaji', text: 'Pratite najčešća pitanja, propuštene upite, i stope konverzije. Saznajte šta vaši klijenti zaista žele.', tag: 'Dashboard' },
-  { icon: '🔒', title: 'Potpuna kontrola', text: 'Postavite granice — šta AI smije i ne smije odgovarati. Kompleksna pitanja automatski se proslijede vama.', tag: 'Vi odlučujete' }
-];
-const STEPS = [
-  { title: 'Povežite profil', text: 'Logujte se sa Instagram, Google ili Facebook računom. Jedna autorizacija — sve platforme odjednom.' },
-  { title: 'Naučite AI o svom biznisu', text: 'Popunite kratki upitnik: šta radite, kako komunicirate, šta AI ne smije govoriti. To je sve.' },
-  { title: 'AI preuzima posao', text: 'Od tog trenutka, svaka poruka, recenzija i upit dobija odgovor — odmah, bez čekanja, 24/7.' },
-  { title: 'Vi samo pratite rezultate', text: 'Proverite dashboard kad vam odgovara. Vidite sve odgovore, podesite ton, pratite rast.' }
-];
-const PLANS = [
-  { name: 'Starter', price: 0, period: 'zauvijek besplatno', features: ['50 odgovora / mjesec', '1 Instagram profil', 'Osnovni AI odgovori', 'Email podrška'], cta: 'Počni besplatno' },
-  { name: 'Pro', price: 49, period: 'po mjesecu', featured: true, features: ['Neograničeni odgovori', '3 platforme (IG, Google, FB)', 'Rezervacije + kalendar', 'Analitika dashboard', 'Prioritetna podrška', 'Prilagođen ton glasa'], cta: 'Kreni odmah' },
-  { name: 'Business', price: 149, period: 'po mjesecu', features: ['Sve iz Pro plana', 'Neograničene platforme', 'Višejezična podrška', 'API pristup', 'Dediciran account manager', 'Prilagođeni AI model'], cta: 'Kontaktiraj nas' }
-];
-/** Primeri upotrebe — ilustracije tipičnih scenarija, ne izjave stvarnih klijenata. */
-const USE_CASES = [
-  { icon: '💇', who: 'Beauty salon', text: 'Salon radi 10 sati, a poruke stižu i u 2 ujutro. AI odmah odgovara na pitanja o terminima i cenama i zakazuje, pa klijent ne ode kod konkurencije.' },
-  { icon: '🍽️', who: 'Restoran', text: 'Kad Instagram "eksplodira", niko u kuhinji ne stiže da prati poruke. AI odgovara na pitanja o meniju, radnom vremenu i rezervacijama stola.' },
-  { icon: '🧳', who: 'Turistička agencija', text: 'Svaka Google recenzija, dobra ili loša, dobija pristojan i brz odgovor — što pomaže i ugledu i lokalnoj pretrazi.' }
-];
+/** Telefon sa razgovorom: poruke stižu jedna po jedna, kao u pravom inboxu. */
+function Phone() {
+  const [id, setId] = useState(SCENARIOS[0].id);
+  const [shown, setShown] = useState(reduceMotion() ? 99 : 1);
+  const s = SCENARIOS.find(x => x.id === id)!;
 
-function useReveal() {
   useEffect(() => {
-    const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('visible')), { threshold: 0.15 });
-    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
-    return () => io.disconnect();
-  }, []);
-}
+    if (reduceMotion()) return;
+    setShown(1);
+    const timers = s.messages.slice(1).map((_, i) => setTimeout(() => setShown(i + 2), 900 + i * 1300));
+    return () => timers.forEach(clearTimeout);
+  }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-function Cursor() {
-  const dot = useRef<HTMLDivElement>(null), ring = useRef<HTMLDivElement>(null);
-  const [fine] = useState(() => matchMedia('(pointer: fine)').matches);
-  useEffect(() => {
-    if (!fine) { document.body.style.cursor = 'auto'; return; }
-    const move = (e: MouseEvent) => { for (const el of [dot.current, ring.current]) if (el) { el.style.left = `${e.clientX}px`; el.style.top = `${e.clientY}px`; } };
-    document.addEventListener('mousemove', move);
-    return () => document.removeEventListener('mousemove', move);
-  }, [fine]);
-  if (!fine) return null;
-  return <><div className="cursor" ref={dot} /><div className="cursor-ring" ref={ring} /></>;
-}
-
-function Message({ m, typing }: { m: DemoMessage; typing?: boolean }) {
+  const typing = shown < s.messages.length && s.messages[shown]?.from === 'asistent';
   return (
-    <div className={`msg msg-${m.from}`}>
-      <div className="msg-avatar">{m.from === 'ai' ? '🤖' : '👤'}</div>
-      <div>
-        {typing
-          ? <div className="msg-bubble typing"><span className="typing-dot" /><span className="typing-dot" /><span className="typing-dot" /></div>
-          : <><div className="msg-bubble">{m.text}</div>{m.time && <div className="msg-time">{m.time}</div>}</>}
-      </div>
-    </div>
-  );
-}
-
-function Demo() {
-  const [step, setStep] = useState(0);
-  const [typing, setTyping] = useState(true);
-  useEffect(() => { const t = setTimeout(() => setTyping(false), 3000); return () => clearTimeout(t); }, []);
-  const screen = DEMO_SCREENS[step];
-  return (
-    <div className="demo-container reveal">
-      <div className="steps">
-        {STEPS.map((s, i) => (
-          <div key={s.title} className={`step ${step === i ? 'active' : ''}`} onClick={() => setStep(i)}>
-            <div className="step-num">{String(i + 1).padStart(2, '0')}</div>
-            <div className="step-content"><h4>{s.title}</h4><p>{s.text}</p></div>
-          </div>
+    <div className="phone-wrap">
+      <div className="scenario-switch" role="tablist" aria-label="Vrsta radnje">
+        {SCENARIOS.map(x => (
+          <button key={x.id} role="tab" aria-selected={x.id === id} className={x.id === id ? 'on' : ''} onClick={() => setId(x.id)}>{x.label}</button>
         ))}
       </div>
-      <div className="demo-screen">
-        <div className="demo-topbar">
-          <div className="demo-dots"><div className="demo-dot d1" /><div className="demo-dot d2" /><div className="demo-dot d3" /></div>
-          <span className="demo-title">Instagram DM — Live Preview</span>
+      <div className="phone" aria-live="polite">
+        <div className="phone-head">
+          <span className="avatar" aria-hidden="true">{s.account[0].toUpperCase()}</span>
+          <div><b>{s.account}</b><small>Odgovara Zaposlenik</small></div>
         </div>
-        <div className="demo-messages">
-          {'dashboard' in screen ? (
-            <div className="demo-dashboard">
-              <div style={{ fontSize: '2rem', marginBottom: 12 }}>📊</div>
-              <div className="demo-dashboard-title">{screen.dashboard.title}</div>
-              <div className="demo-dashboard-text">{screen.dashboard.text}</div>
-            </div>
-          ) : screen.messages.map((m, i) => (
-            <Message key={i} m={m} typing={step === 0 && typing && i === screen.messages.length - 1} />
-          ))}
+        <div className="thread">
+          {s.messages.slice(0, shown).map((m, i) => <p key={`${id}-${i}`} className={`bubble ${m.from}`}>{m.text}</p>)}
+          {typing && <p className="bubble asistent typing" aria-label="Asistent kuca"><i /><i /><i /></p>}
         </div>
       </div>
+      <p className="phone-note">{s.note}</p>
     </div>
   );
 }
@@ -120,130 +51,115 @@ function LeadForm() {
     const email = String(fd.get('email') || '');
     setError('');
     if (isBot(String(fd.get('company_website') || ''))) return;
-    if (!isValidEmail(email)) return setError('Unesite ispravnu email adresu.');
+    if (!isValidEmail(email)) return setError('Upišite ispravnu email adresu, npr. ime@salon.rs.');
     setState('sending');
     try {
       const result = await submitLead(buildLead(email, location), WEBHOOK);
-      if (result === 'mailto') location.href = `mailto:${CONTACT}?subject=${encodeURIComponent('Zaposlenik.AI — želim probu')}&body=${encodeURIComponent(`Email: ${email}`)}`;
+      if (result === 'mailto') location.href = `mailto:${CONTACT}?subject=${encodeURIComponent('Zaposlenik.AI — proba')}&body=${encodeURIComponent(`Email: ${email}`)}`;
       setState('done');
     } catch {
-      setError(`Nešto nije u redu. Pišite nam direktno na ${CONTACT}.`);
+      setError(`Slanje nije prošlo. Pišite direktno na ${CONTACT}.`);
       setState('idle');
     }
   };
-  if (state === 'done') return <div className="cta-success">✓ Hvala! Javljamo vam se u roku od 24 sata sa pristupom.</div>;
+  if (state === 'done') return <p className="form-done">Primili smo prijavu. Javljamo se u roku od jednog radnog dana da dogovorimo postavljanje.</p>;
   return (
-    <>
-      <form className="cta-form" onSubmit={submit} noValidate>
-        <input type="email" className="cta-input" placeholder="vasa@email.com" required name="email" autoComplete="email" />
+    <form className="lead" onSubmit={submit} noValidate>
+      <label htmlFor="email">Email radnje</label>
+      <div className="lead-row">
+        <input id="email" type="email" name="email" placeholder="ime@salon.rs" autoComplete="email" required />
         <input type="text" name="company_website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="honeypot" />
-        <button type="submit" className="cta-submit" disabled={state === 'sending'}>{state === 'sending' ? 'Šaljem…' : 'Probaj besplatno'}</button>
-      </form>
-      {error && <div className="cta-error">{error}</div>}
-    </>
+        <button type="submit" disabled={state === 'sending'}>{state === 'sending' ? 'Šaljem…' : 'Zakaži probu'}</button>
+      </div>
+      {error && <p className="form-error" role="alert">{error}</p>}
+    </form>
   );
 }
 
+const PLANS = [
+  { name: 'Probni', price: '0 €', per: 'prvih 14 dana', items: ['Instagram poruke', 'do 50 odgovora', 'postavljanje uz našu pomoć'] },
+  { name: 'Radnja', price: '49 €', per: 'mesečno', items: ['Instagram i Facebook poruke', 'odgovori na Google recenzije', 'rezervacije u kalendar', 'neograničen broj odgovora'], main: true },
+  { name: 'Više lokacija', price: '149 €', per: 'mesečno', items: ['sve iz paketa Radnja', 'do 5 lokacija', 'odgovori na više jezika', 'mesečni pregled najčešćih pitanja'] }
+];
+const FAQ = [
+  ['Hoće li kupci znati da odgovara program?', 'Ako želite, asistent se predstavlja kao digitalni pomoćnik radnje. Odgovara vašim tonom, ali ne izmišlja da je osoba.'],
+  ['Šta ako ne zna odgovor?', 'Ne nagađa. Kupcu kaže da će mu se javiti neko iz radnje, a vama šalje obaveštenje sa celim razgovorom.'],
+  ['Odakle zna cene i termine?', 'Iz cenovnika i radnog vremena koje unesete pri postavljanju, i iz vašeg Google ili Calendly kalendara ako ga povežete.'],
+  ['Mogu li da prekinem kad hoću?', 'Da. Nema ugovora — otkažete pretplatu i asistent prestaje da odgovara istog dana.']
+];
+
 export default function App() {
-  useReveal();
   return (
     <>
-      <Cursor />
-      <nav>
-        <a href="#" className="nav-logo">ZAPOSLENIK<span>.AI</span></a>
-        <ul className="nav-links">
-          <li><a href="#features">Funkcije</a></li><li><a href="#how">Kako radi</a></li><li><a href="#pricing">Cijene</a></li>
-        </ul>
-        <a href="#cta" className="nav-cta">Besplatna demo</a>
-      </nav>
+      <header className="top">
+        <a href="#" className="logo">Zaposlenik<span>.ai</span></a>
+        <nav aria-label="Glavni meni">
+          <a href="#kako">Kako radi</a>
+          <a href="#cene">Cene</a>
+          <a href="#proba" className="nav-cta">Zakaži probu</a>
+        </nav>
+      </header>
 
-      <section className="hero">
-        <div className="hero-bg" /><div className="hero-grid" />
-        {FLOATS.map(f => (
-          <div key={f.cls} className={`hero-float ${f.cls}`}>
-            <div className="float-tag">{f.tag}</div><div className="float-val">{f.val}</div>
-            <div className="float-bar"><div className="float-bar-fill" style={{ width: `${f.w}%` }} /></div>
+      <main>
+        <section className="hero">
+          <div className="hero-copy">
+            <h1>Odgovara na poruke kada vi ne stignete.</h1>
+            <p className="lede">Asistent za male radnje koji na Instagramu, Facebooku i Google-u odgovara kupcima — o cenama, terminima i radnom vremenu — i upisuje rezervacije, dok vi radite svoj posao.</p>
+            <div className="hero-actions">
+              <a href="#proba" className="btn">Zakaži probu</a>
+              <a href="#kako" className="link">Kako se postavlja</a>
+            </div>
           </div>
-        ))}
-        <div className="hero-badge"><span className="badge-dot" />AI radi za vas — 24/7/365</div>
-        <h1>Vaš posao radi<br /><span className="line2">dok vi spavate.</span><br /><span className="line3">AI asistent.</span></h1>
-        <p className="hero-sub">ZAPOSLENIK.AI automatski odgovara na Instagram poruke, recenzije i rezervacije — uz ton koji zvuči kao da ste vi pisali. Vaši klijenti ne čekaju, vi ne gubite prodaju.</p>
-        <div className="hero-actions">
-          <a href="#cta" className="btn-primary">Počni besplatno →</a>
-          <a href="#how" className="btn-secondary">▶ Pogledaj demo</a>
-        </div>
-        <div className="hero-stats">
-          {STATS.map(s => <div className="stat" key={s.l}><div className="stat-num">{s.n}<span>{s.u}</span></div><div className="stat-label">{s.l}</div></div>)}
-        </div>
-      </section>
+          <Phone />
+        </section>
 
-      <div className="logos-section">
-        <p className="logos-label">Integriše se sa platformama koje već koristite</p>
-        <div className="logos-track">{PLATFORMS.map(p => <span className="logo-item" key={p}>{p}</span>)}</div>
-      </div>
+        <section className="what">
+          <h2>Šta preuzima od vas</h2>
+          <div className="what-grid">
+            <div><h3>Poruke</h3><p>Pitanja o cenama, terminima i dostavi na Instagramu i Facebooku dobijaju odgovor odmah, i u 2 ujutru.</p></div>
+            <div><h3>Recenzije</h3><p>Na svaku Google recenziju piše kratak, ljubazan odgovor. Loše recenzije vam prvo šalje na odobrenje.</p></div>
+            <div><h3>Rezervacije</h3><p>Proverava slobodne termine u vašem kalendaru i upisuje kupca, bez ijednog poziva.</p></div>
+          </div>
+        </section>
 
-      <section className="features" id="features">
-        <div className="section-tag">Funkcije</div>
-        <h2 className="section-title">Sve što treba vašem biznisu — <span>automatski.</span></h2>
-        <div className="features-grid reveal">
-          {FEATURES.map(f => (
-            <div className="feature-card" key={f.title}>
-              <div className="feature-icon">{f.icon}</div><h3>{f.title}</h3><p>{f.text}</p><span className="feature-tag">{f.tag}</span>
-            </div>
-          ))}
-        </div>
-      </section>
+        <section className="how" id="kako">
+          <h2>Postavljanje traje jedno popodne</h2>
+          <ol>
+            <li><b>Povežete naloge.</b> Instagram, Facebook stranicu i Google profil radnje — jednom prijavom.</li>
+            <li><b>Unesete šta asistent treba da zna.</b> Cenovnik, radno vreme, adresu, i kako se obraćate kupcima.</li>
+            <li><b>Odredite granice.</b> Šta sme sam da odgovori, a šta prosleđuje vama — reklamacije, popusti, sve što nije u cenovniku.</li>
+          </ol>
+        </section>
 
-      <section className="how-it-works" id="how">
-        <div className="section-tag">Kako radi</div>
-        <h2 className="section-title">Postavite za <span>3 minute.</span> Radite zauvijek.</h2>
-        <Demo />
-      </section>
+        <section className="pricing" id="cene">
+          <h2>Cene</h2>
+          <div className="plans">
+            {PLANS.map(p => (
+              <div key={p.name} className={`plan ${p.main ? 'main' : ''}`}>
+                <h3>{p.name}</h3>
+                <p className="price">{p.price}<span>{p.per}</span></p>
+                <ul>{p.items.map(i => <li key={i}>{i}</li>)}</ul>
+              </div>
+            ))}
+          </div>
+          <p className="fine">Plaća se mesečno, bez ugovora.</p>
+        </section>
 
-      <section className="pricing" id="pricing">
-        <div className="section-tag">Cijene</div>
-        <h2 className="section-title">Transparentno. <span>Bez iznenađenja.</span></h2>
-        <div className="pricing-grid reveal">
-          {PLANS.map(p => (
-            <div className={`price-card ${p.featured ? 'featured' : ''}`} key={p.name}>
-              <div className="price-name">{p.name}</div>
-              <div className="price-amount"><sup>€</sup>{p.price}</div>
-              <div className="price-period">{p.period}</div>
-              <ul className="price-features">{p.features.map(f => <li key={f}>{f}</li>)}</ul>
-              <a href="#cta" className={`price-btn ${p.featured ? 'price-btn-solid' : 'price-btn-outline'}`}>{p.cta}</a>
-            </div>
-          ))}
-        </div>
-      </section>
+        <section className="faq">
+          <h2>Pitanja</h2>
+          {FAQ.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
+        </section>
 
-      <section className="testimonials">
-        <div className="section-tag">Primeri upotrebe</div>
-        <h2 className="section-title">Za koga je <span>Zaposlenik.AI.</span></h2>
-        <div className="testi-grid reveal">
-          {USE_CASES.map(u => (
-            <div className="testi-card" key={u.who}>
-              <div className="testi-stars" style={{ fontSize: '1.6rem' }}>{u.icon}</div>
-              <p className="testi-text">{u.text}</p>
-              <div className="testi-author"><div><div className="testi-name">{u.who}</div><div className="testi-role">Tipičan scenario</div></div></div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="cta-section" id="cta">
-        <div className="section-tag">Počnite danas</div>
-        <h2>Spremni da <span>automatizujete?</span></h2>
-        <p>Besplatno. Bez kreditne kartice. Postavljanje za 3 minute.</p>
-        <LeadForm />
-        <p className="cta-note">✓ Besplatan starter plan &nbsp;·&nbsp; ✓ Bez ugovora &nbsp;·&nbsp; ✓ Otkazivanje u bilo kom trenutku</p>
-      </section>
+        <section className="cta" id="proba">
+          <h2>Probajte dve nedelje besplatno</h2>
+          <p>Ostavite email — javimo se, zajedno unesemo cenovnik i asistent počinje da odgovara istog dana.</p>
+          <LeadForm />
+        </section>
+      </main>
 
       <footer>
-        <div className="footer-logo">ZAPOSLENIK<span>.AI</span></div>
-        <div className="footer-links">
-          <a href="#features">Funkcije</a><a href="#pricing">Cijene</a><a href={`mailto:${CONTACT}`}>Kontakt</a>
-        </div>
-        <div className="footer-copy">© {new Date().getFullYear()} ZAPOSLENIK.AI</div>
+        <span>Zaposlenik.ai — Provento Solutions</span>
+        <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
       </footer>
     </>
   );
